@@ -805,13 +805,13 @@ namespace zprof
     static constexpr int kProfLineMinSize = 200;
     static constexpr int kProfMaxDepth = 5;
 
-    // ������־��ʽ�ı�����ʽ������  
+    // 用于日志形式的报表格式化方法  
     class Report
     {
     public:
         Report() = delete;
 
-        // ���ⲿ�ڴ� 
+        // 绑定外部内存 
         explicit Report(char* buff, size_t buff_size)
         {
             buff_ = buff;
@@ -819,7 +819,7 @@ namespace zprof
             offset_ = 0;
         }
 
-        // �������ʽҪ�� ���л���Ҫ���������� 
+        // 按输出格式要求 序列化需要的数据类型 
         inline Report& PushHumanCount(long long count);
         inline Report& PushHumanTime(long long ns);
         inline Report& PushHumanMem(long long bytes);
@@ -831,11 +831,11 @@ namespace zprof
         inline Report& PushNumber(unsigned long long number, int wide = 0);
         inline Report& PushNumber(long long number, int wide = 0);
 
-        // �������ָ�������ַ�  
+        // 快速填充指定长度字符  
         inline Report& PushIndent(int count);
         inline Report& PushHyphen(int count);
 
-        // ���� c-style string �Ľ�β  
+        // 添加 c-style string 的结尾  
         inline void ClosingString();
 
         bool IsFull() { return offset_ + 1 >= buff_len_; }  
@@ -1095,7 +1095,7 @@ namespace zprof
         buff_[closed_idx] = '\0';
     }
 
-    // �Կո���ʽ�ṩ����֧�� 
+    // 以空格形式提供缩进支持 
     inline Report& Report::PushIndent(int count)
     {
         static const char lut[] = "                                                            ";
@@ -1148,7 +1148,7 @@ namespace zprof
     }
 
 
-    // �ṩһ���򵥵ľ�̬��װ 
+    // 提供一个简单的静态封装 
     class StaticReport : public Report
     {
     public:
@@ -1202,17 +1202,17 @@ namespace zprof
 
 namespace zprof
 {
-    //ƽ��  
+    //平滑  
     #define SMOOTH_CYCLES(s_ticks, ticks) (   (s_ticks * 12 + ticks * 4) >> 4   ) 
     #define SMOOTH_CYCLES_WITH_INIT(s_ticks, ticks) ( (s_ticks) == 0 ? (ticks) : SMOOTH_CYCLES(s_ticks, ticks) )  
     
     #define UNWIND_STR(str) str, strlen(str)
 
-    // ѹ������Ŀ��������Ϣ   
+    // 压缩的条目名长度信息   
     static constexpr int  kCompactDataUnitSize = 30;
     static constexpr int  kCompactDataBuffMinSize = 150;  
 
-    //�����ֶε�������볤��  
+    //单个字段的输出对齐长度  
     static constexpr int  kRecordFormatAlignSize = 35;
 
     enum RecordLevel
@@ -1304,10 +1304,10 @@ namespace zprof
     #endif
     */
 
-    // zprof ������:  ��¼����,�ڴ�,�û��Զ������ݵ�  
-    // kInst ȫ��ʵ��ID  
-    // kReserve ������¼��Ŀ��Χ(�Զ�ע��,ֱ��ʹ��)   
-    // kDeclare ������Ŀ��Χ(����ע���ʹ��)   
+    // zprof 核心类:  记录性能,内存,用户自定义数据等  
+    // kInst 全局实例ID  
+    // kReserve 保留记录条目范围(自动注册,直接使用)   
+    // kDeclare 声明条目范围(自行注册后使用)   
     template<int kInst, int kReserve, int kDeclare>
     class Record 
     {
@@ -1368,31 +1368,31 @@ namespace zprof
     public:
         Record();
 
-        // ���γ�ʼ������ɻ�������̽��  
+        // 二次初始化并完成环境数据探测  
         int Init(const char* title);
 
-        //ע����Ŀ, ע����Ŀ������ҪС��kDeclare  
+        //注册条目, 注册条目的数量要小于kDeclare  
         int Regist(int idx, const char* name, unsigned int clk, bool resident, bool re_reg);
 
-        // ��ȡzprofʵ����title  
+        // 获取zprof实例的title  
         const char* Title() const { return &compact_data_[title_]; }
 
         const char* Name(int idx);
         int Rename(int idx, const char* name);
 
-        // ע�����԰󶨶��node֮���չʾ�㼶��ϵ  
+        // 注册后可以绑定多个node之间的展示层级关系  
         int BindChilds(int idx, int child);
 
-        // չʾ�㼶����ṹ�Ż� ������Ч��    
+        // 展示层级跳点结构优化 提高输出效率    
         int BuildJumpPath();
 
-        // ע�����԰󶨶��node�����ݺϲ���ϵ 
+        // 注册后可以绑定多个node的数据合并关系 
         int BindMerge(int to, int child);  
 
-        // ���ݺϲ�����   
+        // 数据合并计算   
         void DoMerge();
 
-        // ���ü�¼������ 
+        // 重置记录的数据 
         PROF_ALWAYS_INLINE  void ResetCpu(int idx)
         {
             TscInfo& cpu = cpu_[idx];
@@ -1455,10 +1455,10 @@ namespace zprof
 
         inline void ResetChilds(int idx, int depth = 0);
 
-        // ��¼CPU����  
-        // �����ticksҪ��zprof::Clock��ȡ, ����Ҫ���ע���ʱ������һ��, �����������ʱ����ܲ�������ȷ������ʱ�任��.   
-        // cΪͳ�ƵĴ���    
-        // ticksΪ��Ӧ�������ܿ���    
+        // 记录CPU开销  
+        // 这里的ticks要从zprof::Clock获取, 并且要求和注册的时钟类型一致, 否则输出报告时候可能产生不正确的物理时间换算.   
+        // c为统计的次数    
+        // ticks为对应次数的总开销    
         // c must > 0 
         PROF_ALWAYS_INLINE void RecordCpu(int idx, long long c, long long ticks)
         {
@@ -1502,7 +1502,7 @@ namespace zprof
             cpu.t_u += ticks;
         }
 
-        // ���������¼����������ϸ  
+        // 这个方法记录的内容最详细  
         PROF_ALWAYS_INLINE void RecordCpuFull(int idx, long long ticks)
         {
             TscInfo& cpu = cpu_[idx];
@@ -1513,7 +1513,7 @@ namespace zprof
 
             cpu.sm = SMOOTH_CYCLES_WITH_INIT(cpu.sm, ticks);  
 
-            //��������ˮλ�ߵ�ƽ��ֵ  
+            //上下两个水位线的平滑值  
             cpu.h_sm = (dis >= avg ? SMOOTH_CYCLES_WITH_INIT(cpu.h_sm, dis) : cpu.h_sm);
             cpu.l_sm = (dis > avg ? cpu.l_sm : SMOOTH_CYCLES_WITH_INIT(cpu.l_sm, dis));
 
@@ -1523,7 +1523,7 @@ namespace zprof
             cpu.min_u = (cpu.min_u < dis ? cpu.min_u : dis);
         }
 
-        // ��count���� 
+        // 带count数据 
         PROF_ALWAYS_INLINE void RecordCpuFull(int idx, long long c, long long ticks)
         {
         
@@ -1590,7 +1590,7 @@ namespace zprof
         }
 
 
-        // �㼶�ݹ�������б���   
+        // 层级递归输出所有报告   
         int OutputCpu(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
         int OutputMem(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
         int OutputVm(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
@@ -1598,7 +1598,7 @@ namespace zprof
         int RecursiveOutput(int entry_idx, int depth, const char* opt_name, int opt_name_len, Report& rp);
 
 
-        // ��������ӿ�   
+        // 报告输出接口   
         int OutputReport(unsigned int flags = kOutFlagAll);
         int OutputOneRecord(int entry_idx);
         int OutputTempRecord(const char* opt_name, int opt_name_len);
@@ -1649,8 +1649,8 @@ namespace zprof
 
     private:
         int title_;  
-        // �����ַ������ݶ�����һ�������в���\0Ϊ��β, ʹ���ַ����ĵط���¼���Ƕ�Ӧ�ַ����ڸ��������ʼ�±�  
-        // �ο�ELF���ű������     
+        // 所有字符串数据都存在一个数组中并以\0为结尾, 使用字符串的地方记录的是对应字符串在该数组的起始下标  
+        // 参考ELF符号表的设计     
         char compact_data_[compact_data_size()];
         Report compact_writer_;
         int unknown_desc_;
@@ -1730,8 +1730,8 @@ namespace zprof
         zprof::Clock<> clk;
         clk.Start();
 
-        // ��ȡ����ʱ�ӵ�Ƶ�ʻ�����Ϣ  
-        // ����ʱ�������ʱֱ�ӽ���ֵ��˼��㼴�ɻ������Ϊ��λ��ʱ��    
+        // 获取所有时钟的频率换算信息  
+        // 运行时输出报告时直接进行值相乘计算即可获得纳秒为单位的时间    
         clock_period_[kClockNULL] = 0;
         clock_period_[kClockSystem] = GetClockPeriod<kClockSystem>();
         clock_period_[kClockClock] = GetClockPeriod<kClockClock>();
@@ -1880,7 +1880,7 @@ namespace zprof
             int next_upper_id = i + 1;
             while (next_upper_id < declare_end_id())
             {
-                //�ҵ���һ������ڵ�  
+                //找到下一个顶层节点  
                 if (show_[next_upper_id].upper == 0)
                 {
                     break;
@@ -1888,8 +1888,8 @@ namespace zprof
                 next_upper_id++;
             }
 
-            // �Ƕ���ڵ�����ָ����һ������ڵ� ���ٱ����ж�����  
-            // Ĭ��ָ����һ�� ��ʹ��ִ�������Ż�Ҳ���߼���ȷ��   
+            // 非顶层节点总是指向下一个顶层节点 减少遍历判定开销  
+            // 默认指向下一个 即使不执行跳点优化也是逻辑正确的   
             for (int j = i; j < next_upper_id; j++)
             {
                 show_[j].jumps = next_upper_id - j - 1;
@@ -2032,9 +2032,9 @@ namespace zprof
             return -3; //Regist method has memset all info ; 
         }
 
-        // ���ڲ���: 
-        // �����ڵ�������ӽڵ�һ��ۼ���һ��С�ķ�Χ��, ��������������ֲ�    
-        // ͨ��child+windowȷ�������С��Χ, ��ܵ�ʹ��list��ɶ���Ĵ洢�����������˷�  
+        // 窗口策略: 
+        // 单个节点的所有子节点一般聚集在一个小的范围内, 最优情况下连续分布    
+        // 通过child+window确定最大最小范围, 规避掉使用list造成额外的存储开销和性能浪费  
 
         if (show_[idx].child == 0)
         {
@@ -2091,13 +2091,13 @@ namespace zprof
         merge_[to].childs++;
         merge_[child].to = to;
 
-        // ��Ҷ�ӽڵ� 
+        // 非叶子节点 
         if (merge_[child].childs > 0)
         {
             return 0;
         }
 
-        // �ϲ���Ŀ��ڵ����Ҳ�������Ϻϲ� ��ôҪ�ӵ�ǰ��Ҷ�ӽڵ����޳�    
+        // 合并的目标节点如果也存在向上合并 那么要从当前的叶子节点中剔除    
         if (merge_[to].to != 0)
         {
             for (int i = 0; i < merge_leafs_size_; i++)
@@ -2111,7 +2111,7 @@ namespace zprof
         }
 
 
-        // ���뵽Ҷ�ӽڵ��б�
+        // 加入到叶子节点列表
         merge_leafs_[merge_leafs_size_++] = child;
         return 0;
     }
@@ -2122,7 +2122,7 @@ namespace zprof
     {
         Clock<> clk;
         clk.Start();
-        // ���д������Ϻϲ����ݵ�Ҷ�ӽڵ��ִ��һ�����ݵĺϲ� 
+        // 所有存在向上合并数据的叶子节点均执行一次数据的合并 
         for (int i = 0; i < merge_leafs_size_; i++)
         {
             int leaf_id = merge_leafs_[i];
@@ -2137,14 +2137,14 @@ namespace zprof
             cpu_[leaf_id].t_u = 0;
             mem_[leaf_id].t_u = 0;
 
-            // 1-N�㸸��   
+            // 1-N层父级   
             do
             {
                 cpu_[to_id].t_u += append_cpu;
                 mem_[to_id].t_u += append_mem;
                 merge_[to_id].merged++;
 
-                // ��Ҷ�ӽڵ�ֻ�е�ǰ������Ҷ�ӽڵ�ϲ���ɺ���ܼ������Ϻϲ� 
+                // 非叶子节点只有当前所有子叶子节点合并完成后才能继续向上合并 
                 if (merge_[to_id].merged >= merge_[to_id].childs)
                 {
                     merge_[to_id].merged = 0;
@@ -2456,7 +2456,7 @@ namespace zprof
             return -4;
         }
 
-        //�ݹ���������ӱ�
+        //递归输出所有子表
         for (int i = show_[entry_idx].child; i < show_[entry_idx].child + show_[entry_idx].window; i++)
         {
             if (show_[i].upper == entry_idx)
@@ -2613,17 +2613,17 @@ namespace zprof
 #ifndef ZPROF_H_
 #define ZPROF_H_
 
-// Ĭ�ϵ�ȫ��ʵ��ID   
+// 默认的全局实例ID   
 #ifndef PROF_DEFAULT_INST_ID 
 #define PROF_DEFAULT_INST_ID 0
 #endif
 
-// PROF������Ŀ ���ڼ�¼һЩͨ�õĻ�����������   
+// PROF保留条目 用于记录一些通用的环境性能数据   
 #ifndef PROF_RESERVE_COUNT
 #define PROF_RESERVE_COUNT 50
 #endif 
 
-// PROF��Ҫ��Ŀ ��Ҫ��ע�����ֺͲ㼶������ϵ  
+// PROF主要条目 需要先注册名字和层级关联关系  
 #ifndef PROF_DECLARE_COUNT
 #define PROF_DECLARE_COUNT 260
 #endif 
@@ -2631,19 +2631,19 @@ namespace zprof
 
 
 
-// Ĭ�ϵ�ȫ��ʵ������ ������չ�ɸ���kInst IDʹ�ö����ȫ��ʵ��      
+// 默认的全局实例定义 如需扩展可更换kInst ID使用额外的全局实例      
 using ProfInstType = zprof::Record<PROF_DEFAULT_INST_ID, PROF_RESERVE_COUNT, PROF_DECLARE_COUNT>;
 #define ProfInst ProfInstType::Instance()
 
 
-// ��װ���� ����ģ������ڱ���׶�ֱ��ʹ�ò�ͬ�����  �Ӷ����ٳ���ʹ�ó����µ�����ʱ�ж�����.  
+// 包装函数 根据模版参数在编译阶段直接使用不同的入口  从而减少常见使用场景下的运行时判断消耗.  
 template<bool kIsBat, zprof::RecordLevel kLevel>
 inline void ProfRecordWrap(int idx, long long count, long long ticks)
 {
 
 }
 
-// ��¼�ú궨��  
+// 记录用宏定义  
 template<>
 inline void ProfRecordWrap<true, zprof::kRecordLevelNormal>(int idx, long long count, long long ticks)
 {
@@ -2687,14 +2687,14 @@ struct ProfCountIsGreatOne
 };
 
 
-// RAIIС����  
-// ���ڿ��ټ�¼<ע����Ŀ>��������Ϣ  
+// RAII小函数  
+// 用于快速记录<注册条目>的性能信息  
 template <long long kCount = 1, zprof::RecordLevel kLevel = zprof::kRecordLevelNormal,
     zprof::ClockType C = zprof::kClockDefatultLevel>
 class ProfAutoRecord
 {
 public:
-    //idxΪ<ע����Ŀ>��ID  
+    //idx为<注册条目>的ID  
     ProfAutoRecord(int idx)
     {
         idx_ = idx;
@@ -2710,13 +2710,13 @@ private:
     int idx_;
 };
 
-// RAIIС����  
-// ���ڿ��ټ�¼<ע����Ŀ>��������Ϣ �������Ϣ
+// RAII小函数  
+// 用于快速记录<注册条目>的性能信息 带诊断信息
 template<class AutoRecord>
 class ProfDiagnostic
 {
 public:
-    //idxΪ<ע����Ŀ>��ID  
+    //idx为<注册条目>的ID  
     ProfDiagnostic(int idx, long long watchdog, std::function<void(long long)> dog) :record_(idx)
     {
         watchdog_ = watchdog;
@@ -2742,9 +2742,9 @@ private:
 
 
 
-// RAIIС����  
-// һ���Լ�¼��ֱ���������־ ����Ҫ��ǰע���κ���Ŀ  
-// ��������Ӱ��Ҫ��΢����<ע����Ŀ>  �����Ĳ��ֲ���Ӱ���¼����. ʹ���ڳ�����һ�������̻���demo������.    
+// RAII小函数  
+// 一次性记录并直接输出到日志 不需要提前注册任何条目  
+// 整体性能影响要稍微高于<注册条目>  但消耗部分并不影响记录本身. 使用在常见的一次性流程或者demo场景中.    
 template <zprof::RecordLevel kLevel = zprof::kRecordLevelNormal,
     zprof::ClockType C = zprof::kClockDefatultLevel>
 class ProfAutoAnonRecord
@@ -2782,151 +2782,151 @@ private:
 
 
 
-// �ӿ����   
-// ��Ϊprofile����, �Ժ����ʽ�ṩ�ӿ�, ���ڱ��뻷������ʱ�ر�.   
-// ʵ������������ �ù��߶����ܵ�����Ӱ��ǳ�С ��������������������  
+// 接口入口   
+// 作为profile工具, 以宏的形式提供接口, 可在编译环境中随时关闭.   
+// 实际生产环境中 该工具对性能的整体影响非常小 可在生产环境正常开启  
 
 #ifdef OPEN_ZPROF   
 
 //--------
-// ��Ŀע��͹�ϵ��   
+// 条目注册和关系绑定   
 // -------
-// ע����Ŀ  
+// 注册条目  
 #define PROF_REGIST_NODE(id, name, ct, resident, re_reg)  ProfInst.Regist(id, name, ct, resident, re_reg)  
 
-// ����ע����Ŀ: �ṩĬ�ϼ�ʱ��ʽ, Ĭ�ϸ���Ŀ��������פģʽ, һ������clear��ؽӿڸ���Ŀ��¼����Ϣ�ᱻ����.  Ĭ�ϸ���Ŀδ��ע��� ��ǰΪ��ע��  
+// 快速注册条目: 提供默认计时方式, 默认该条目不开启常驻模式, 一旦调用clear相关接口该条目记录的信息会被清零.  默认该条目未被注册过 当前为新注册  
 #define PROF_FAST_REGIST_NODE_ALIAS(id, name)  ProfInst.Regist(id, name, zprof::kClockDefatultLevel,  false, false)
 
-// ����ע����Ŀ: ͬ��, ����ҲĬ���ṩ ��ID����    
+// 快速注册条目: 同上, 名字也默认提供 即ID自身    
 #define PROF_FAST_REGIST_NODE(id)  PROF_FAST_REGIST_NODE_ALIAS(id, #id)
 
-// ����ע����Ŀ: ͬ�� ����Ϊ��פ��Ŀ 
+// 快速注册条目: 同上 但是为常驻条目 
 #define PROF_FAST_REGIST_RESIDENT_NODE(id)  ProfInst.Regist(id, #id, zprof::kClockDefatultLevel,  true, false)  
 
-// ��չʾ�㼶(����)��ϵ  
+// 绑定展示层级(父子)关系  
 #define PROF_BIND_CHILD(id, cid)  ProfInst.BindChilds(id, cid) 
 
-// �󶨺ϲ��㼶(cid->id)��ϵ  �ϲ���ϵ�а��պϲ����� �ϲ���Ŀ����ǰ, Ҫ�Ѽ����ں󲢱������� ���Ի�������ϵ������Ż�(Ҳ��������˼ά)    
+// 绑定合并层级(cid->id)关系  合并关系中按照合并方向 合并的目标在前, 要搜集的在后并保持连续 可以获得性能上的跳点优化(也符合线性思维)    
 #define PROF_BIND_MERGE(id, cid) ProfInst.BindMerge(id, cid)   
 
-// ͨ���ϲ���ϵ��չʾ�㼶��ϵһ�� ����ͬʱ������  
+// 通常合并关系和展示层级关系一致 这里同时绑定两者  
 #define PROF_BIND_CHILD_AND_MERGE(id, cid) do {PROF_BIND_CHILD(id, cid); PROF_BIND_MERGE(id, cid); }while(0)
 
-// ע������Ŀ����չʾ�㼶��ϵ    
+// 注册子条目并绑定展示层级关系    
 #define PROF_REG_AND_BIND_CHILD(id, cid)  do { PROF_FAST_REGIST_NODE(cid); PROF_BIND_CHILD(id, cid); } while(0)   
-// ע������Ŀ���󶨺ϲ��㼶��ϵ  
+// 注册子条目并绑定合并层级关系  
 #define PROF_REG_AND_BindMerge(id, cid) do { PROF_FAST_REGIST_NODE(cid); PROF_BIND_MERGE(id, cid); } while(0)  
-// ע������Ŀ��ͬʱ��չʾ�㼶�ͺϲ��㼶  
+// 注册子条目并同时绑定展示层级和合并层级  
 #define PROF_REG_AND_BIND_CHILD_AND_MERGE(id, cid) do {PROF_FAST_REGIST_NODE(cid);  PROF_BIND_CHILD_AND_MERGE(id, cid); }while(0)
 
 
 //--------
-// PROF��ͣ�����     
+// PROF启停和输出     
 // -------
 
-// ��ʼ��ȫ��ʵ����������ʵ��  
+// 初始化全局实例并启动该实例  
 #define PROF_INIT(Title) ProfInst.Init(Title)   
 
-// [option] ��ע��õ���Ŀ���������Ż�; ��ִ���򲻻���Ż�  
-// ����ע����������Ŀ��ִ��, �����Ż�ֻ�ܸ���ִ��ʱ�Ѿ�ע�����Ŀ(ȫ����д�͹�������, �޸�����)  
+// [option] 对注册好的条目进行跳点优化; 不执行则不获得优化  
+// 放在注册完所有条目后执行, 否则优化只能覆盖执行时已经注册的条目(全量覆写型构建跳点, 无副作用)  
 #define PROF_BUILD_JUMP_PATH() ProfInst.BuildJumpPath()  
 
-// ע����� Ĭ��ʹ��printf  
+// 注册输出 默认使用printf  
 #define PROF_SET_OUTPUT(out_func) ProfInst.SetOutputFunc(out_func)
 
-// ����(����)idx��Ŀ�Լ��ݹ���������������Ŀ  
+// 重置(清零)idx条目以及递归重置其所有子条目  
 #define PROF_RESET_CHILD(idx) ProfInst.ResetChilds(idx)  
 
-// ִ���������ݵĲ㼶�ϲ� 
-// �ϲ��㼶�����˱�ƽѹ�� 
+// 执行性能数据的层级合并 
+// 合并层级进行了扁平压缩 
 #define PROF_DO_MERGE() ProfInst.DoMerge()  
 
-// ����<������Ŀ>��Ϣ(��פ��Ŀ����)  
+// 清零<保留条目>信息(常驻条目除外)  
 #define PROF_RESET_RESERVE(...) ProfInst.ResetReserveNode(__VA_ARGS__)  
-// ����<ע����Ŀ>��Ϣ(��פ��Ŀ����)  
+// 清零<注册条目>信息(常驻条目除外)  
 #define PROF_RESET_DECLARE(...) ProfInst.ResetDeclareNode(__VA_ARGS__)  
 
 
 //--------
-// PROF��¼       
-// ͨ�������ļ�ʱ+��¼ԼΪ10ns~20ns 
+// PROF记录       
+// 通常完整的计时+记录约为10ns~20ns 
 // -------
 
-// ��¼����������Ϣ ƽ����ʱԼΪ4ns    
+// 记录性能消耗信息 平均耗时约为4ns    
 #define PROF_RECORD_CPU_SAMPLE(idx, ticks) ProfInst.RecordCpu(idx, ticks)   
 
-// ��¼����������Ϣ(Я���ܺ�ʱ��ִ�д���) ƽ����ʱԼΪ6ns      
-// kCountΪ���� ticksΪ�ܺ�ʱ, ���ݼ�¼�ȼ�ѡ���Դ洢 ƽ������, ����ƫ�� ��     RecordLevel:kRecordLevelNormal  
+// 记录性能消耗信息(携带总耗时和执行次数) 平均耗时约为6ns      
+// kCount为常数 ticks为总耗时, 根据记录等级选择性存储 平滑数据, 抖动偏差 等     RecordLevel:kRecordLevelNormal  
 #define PROF_RECORD_CPU_WRAP(idx, kCount, ticks, kLevel)  \
         ProfRecordWrap<ProfCountIsGreatOne<kCount>::is_bat, kLevel>((int)(idx), (long long)(kCount), (long long)ticks)  
-// ��¼����������Ϣ: ͬ��, ��count�ǳ���  
+// 记录性能消耗信息: 同上, 但count非常数  
 #define PROF_RECORD_CPU_DYN_WRAP(idx, count, ticks, kLevel)  \
         ProfRecordWrap<true, kLevel>((int)(idx), (long long)(count), (long long)ticks)
 
-// ͬPROF_RECORD_CPU_SAMPLE  
+// 同PROF_RECORD_CPU_SAMPLE  
 #define PROF_RECORD_CPU(idx, ticks) PROF_RECORD_CPU_WRAP((idx), 1, (ticks), zprof::kRecordLevelNormal)
 
-// ��¼�ڴ��ֽ���    
-// �����־ʱ ���пɶ��Դ��� ��k,m,g�ȵ�λ  
+// 记录内存字节数    
+// 输出日志时 进行可读性处理 带k,m,g等单位  
 #define PROF_RECORD_MEM(idx, count, mem) ProfInst.RecordMem(idx, count, mem)  
 
-// ��¼ϵͳ�ڴ���Ϣ ����vm, rss��  
+// 记录系统内存信息 包含vm, rss等  
 #define PROF_RECORD_VM(idx, vm) ProfInst.RecordVm(idx, vm)
 #define PROF_RERECORD_MEM(idx, count, mem) ProfInst.RerecordMem(idx, count, mem)
 
-// ��¼��ʱ�� �Ƚ�����.  ���ݵ��õ�ǰ���������ۼ�  
+// 记录定时器 比较特殊.  根据调用的前后间隔进行累加  
 #define PROF_RECORD_TIMER(idx, stamp) ProfInst.RecordTimer(idx, stamp)  
 
-// ��¼�û��Զ�����Ϣ û�ж��⴦��   
+// 记录用户自定义信息 没有额外处理   
 #define PROF_RECORD_USER(idx, a1, ...) ProfInst.RecordUser(idx, a1, ##__VA_ARGS__)
 #define PROF_RERECORD_USER(idx, a1, ...) ProfInst.RerecordUser(idx, a1, ##__VA_ARGS__)
 
 
-// -------�ֶ���ʱ��-----------
-// ����һ����ʱ��  
+// -------手动计时器-----------
+// 定义一个计时器  
 #define PROF_DEFINE_COUNTER(var)  zprof::Clock<> var
 
-// ����һ������ʼʱ����ļ�ʱ��(ͨ���������������)  
+// 定义一个带起始时间戳的计时器(通常场景很少用这个)  
 #define PROF_DEFINE_COUNTER_INIT(tc, start)  zprof::Clock<> tc(start)  
 
-// ���õ�ǰʱ��Ϊ ��ʱ����ʼʱ��    
+// 设置当前时间为 定时器开始时间    
 #define PROF_START_COUNTER(var) var.Start()   
 
-// �������õ�ǰʱ��Ϊ ��ʱ����ʼʱ��    
+// 重新设置当前时间为 定时器开始时间    
 #define PROF_RESTART_COUNTER(var) var.Start()   
 
-// ���õ�ǰʱ��Ϊ��ʱ������ʱ��  
+// 设置当前时间为定时器结束时间  
 #define PROF_STOP_AND_SAVE_COUNTER(var) var.StopAndSave()  
 
-// ���õ�ǰʱ��Ϊ��ʱ������ʱ�� ��д��idx��Ӧ����Ŀ��  
+// 设置当前时间为定时器结束时间 并写入idx对应的条目中  
 #define PROF_STOP_AND_RECORD(idx, var) PROF_RECORD_CPU_WRAP((idx), 1, (var).StopAndSave().cost(), zprof::kRecordLevelNormal)
 
 
 
-// -------�Զ���ʱ��(raii��װ, ����ʱ��¼��ʼʱ��, ����ʱ��д���¼��Ŀ)-----------
+// -------自动计时器(raii包装, 定义时记录开始时间, 销毁时候写入记录条目)-----------
 #define PROF_DEFINE_AUTO_RECORD(var, idx) ProfAutoRecord<> var(idx)   
 
 
-// -------�Զ���ʱ��(raii��װ, ����ʱ��¼��ʼʱ��, ����ʱֱ�����������Ϣ����־)-----------
+// -------自动计时器(raii包装, 定义时记录开始时间, 销毁时直接输出性能信息到日志)-----------
 #define PROF_DEFINE_AUTO_ANON_RECORD(var, desc) ProfAutoAnonRecord<> var(desc)
-// -------�Զ���ʱ��(raii��װ, ����ʱ��¼��ʼʱ��, ����ʱֱ�����������Ϣ����־)-----------
+// -------自动计时器(raii包装, 定义时记录开始时间, 销毁时直接输出性能信息到日志)-----------
 #define PROF_DEFINE_AUTO_MULTI_ANON_RECORD(var, count, desc) ProfAutoAnonRecord<> var(desc, count)
-// -------�Զ���ʱ��(raii��װ, ����ʱ��¼��ʼʱ��, ����ʱֱ�����������Ϣ����־)-----------
+// -------自动计时器(raii包装, 定义时记录开始时间, 销毁时直接输出性能信息到日志)-----------
 #define PROF_DEFINE_AUTO_ADVANCE_ANON_RECORD(var, level, ct, desc) ProfAutoAnonRecord<count, level, ct> var(desc, count)
 
 
 
-// ʹ��������Ŀ<0>����һ�������  
-// �����������������Ϣ�������߱������  
+// 使用特殊条目<0>进行一次性输出  
+// 用于立刻输出性能信息而不是走报告输出  
 #define PROF_OUTPUT_TEMP_RECORD(desc)        do {ProfInst.OutputTempRecord(desc, (int)strlen(desc));}while(0)  
 
-// �������һ����Ϣ  
+// 立刻输出一条信息  
 #define PROF_OUTPUT_RECORD(idx)        do {ProfInst.OutputOneRecord(idx);}while(0)
 
-// ����������� (kOutFlagAll)   
+// 输出完整报告 (kOutFlagAll)   
 #define PROF_OUTPUT_REPORT(...)    ProfInst.OutputReport(__VA_ARGS__)
 
-// �����������
+// 其他立即输出
 #define PROF_OUTPUT_MULTI_COUNT_CPU(desc, count, num)  \
     do {ProfRecordWrap<true, zprof::kRecordLevelFast>((int)ProfInstType::kInnerNull, (long long)(count), (long long)num);  PROF_OUTPUT_TEMP_RECORD(desc);} while(0)
 #define PROF_OUTPUT_MULTI_COUNT_USER(desc, ...) do {PROF_RECORD_USER(ProfInstType::kInnerNull, ##__VA_ARGS__);PROF_OUTPUT_TEMP_RECORD(desc);} while(0)
@@ -2935,7 +2935,7 @@ private:
 #define PROF_OUTPUT_SINGLE_USER(desc, num) do {PROF_RECORD_USER(ProfInstType::kInnerNull, 1, num);PROF_OUTPUT_TEMP_RECORD(desc);} while(0)
 #define PROF_OUTPUT_SINGLE_MEM(desc, num) do {PROF_RECORD_MEM(ProfInstType::kInnerNull, 1, num);PROF_OUTPUT_TEMP_RECORD(desc);} while(0)
 
-// �����ǰ���̵�vm/rss��Ϣ 
+// 输出当前进程的vm/rss信息 
 #define PROF_OUTPUT_SELF_MEM(desc) do{PROF_RECORD_VM(ProfInstType::kInnerNull, zprof::GetSelfMem()); PROF_OUTPUT_TEMP_RECORD(desc);}while(0)
 #define PROF_OUTPUT_SYS_MEM(desc) do{PROF_RECORD_VM(ProfInstType::kInnerNull, zprof::GetSysMem()); PROF_OUTPUT_TEMP_RECORD(desc);}while(0)
 
@@ -3000,7 +3000,7 @@ private:
 #endif
 
 
-// ���ݳ�ʼ��������   
+// 兼容初始命名方案   
 template<zprof::ClockType T = zprof::Clock<>::C>
 using ProfCounter = zprof::Clock<T>;
 
