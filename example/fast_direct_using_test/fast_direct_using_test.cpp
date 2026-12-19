@@ -35,11 +35,11 @@ enum ProfEnumType
 
 int main(int argc, char *argv[])
 {
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     ProfInst.Init("fast_direct_using");
     
     //scene 1  
-    //ÊÖ¶¯Ê¹ÓÃ¼ÆÊ±Æ÷²¢Ö±½ÓÊ¹ÓÃ±ê×¼Ê±¼äµ¥Î»µÄºÄÊ±      
+    //æ‰‹åŠ¨ä½¿ç”¨è®¡æ—¶å™¨å¹¶ç›´æ¥ä½¿ç”¨æ ‡å‡†æ—¶é—´å•ä½çš„è€—æ—¶      
     if (true)
     {
         zprof::Clock<> cost;
@@ -59,14 +59,14 @@ int main(int argc, char *argv[])
 
 
     //scene 2  
-    //ÊÖ¶¯Ê¹ÓÃ¼ÆÊ±Æ÷ ²¢¼ÇÂ¼µ½<×¢²áÌõÄ¿>ÖĞ È»ºóÁ¢¿ÌÊä³ö¸Ã<ÌõÄ¿>±¨¸æ     
+    //æ‰‹åŠ¨ä½¿ç”¨è®¡æ—¶å™¨ å¹¶è®°å½•åˆ°<æ³¨å†Œæ¡ç›®>ä¸­ ç„¶åç«‹åˆ»è¾“å‡ºè¯¥<æ¡ç›®>æŠ¥å‘Š     
     static const int scene_2_id = ProfInst.declare_begin_id();
     if (true)
     {
-        //×¢²áID  
+        //æ³¨å†ŒID  
         ProfInst.Regist(scene_2_id, "scene 2", zprof::kClockFenceRDTSC, false, false);
 
-        //¼ÆËãºÄÊ± 
+        //è®¡ç®—è€—æ—¶ 
         zprof::Clock<> cost;
         cost.Start();
 
@@ -78,23 +78,23 @@ int main(int argc, char *argv[])
 
         cost.StopAndSave();
 
-        //¼ÇÂ¼µ½ÌõÄ¿
+        //è®°å½•åˆ°æ¡ç›®
         ProfInst.RecordCpu(scene_2_id, 1, cost.cost());
 
-        //Á¢¿ÌÊä³öÌõÄ¿ 
+        //ç«‹åˆ»è¾“å‡ºæ¡ç›® 
         ProfInst.OutputOneRecord(scene_2_id);
     }
 
 
 
-    //scene 3:  scene2µÄÌÇ  
+    //scene 3:  scene2çš„ç³–  
     static const int scene_3_id = scene_2_id + 1;
     if (true)
     {
-        //×¢²áID 
+        //æ³¨å†ŒID 
         ProfInst.Regist(scene_3_id, "scene 3", zprof::kClockFenceRDTSC, false, false);
 
-        //¼ÆËãºÄÊ±²¢¼ÇÂ¼µ½scene_3_id 
+        //è®¡ç®—è€—æ—¶å¹¶è®°å½•åˆ°scene_3_id 
         if (true)
         {
             ProfAutoRecord<> record(scene_3_id);
@@ -105,12 +105,12 @@ int main(int argc, char *argv[])
             }
         }
 
-        //Á¢¿ÌÊä³öÌõÄ¿ 
+        //ç«‹åˆ»è¾“å‡ºæ¡ç›® 
         ProfInst.OutputOneRecord(scene_3_id);
     }
 
 
-    //scene 4: Ê¹ÓÃ<ÁÙÊ±ÌõÄ¿>Êä³öĞÔÄÜĞÅÏ¢ ¶ø²»ĞÂÔö×¢²áÌõÄ¿    
+    //scene 4: ä½¿ç”¨<ä¸´æ—¶æ¡ç›®>è¾“å‡ºæ€§èƒ½ä¿¡æ¯ è€Œä¸æ–°å¢æ³¨å†Œæ¡ç›®    
     if (true)
     {
         static const int scene_4_tmp_id = ProfInstType::kInnerNull;
@@ -124,12 +124,12 @@ int main(int argc, char *argv[])
             }
         }
 
-        //<ÁÙÊ±ÌõÄ¿>Êä³ö µ÷ÓÃ¸Ã½Ó¿ÚÓÃÓÚÊä³ö´ø<ÌõÄ¿ĞÅÏ¢>µÄĞÔÄÜĞÅÏ¢, ²¢ÇÒËæºó×Ô¶¯ÇåÀíĞÔÄÜĞÅÏ¢·ÀÖ¹ÎÛÈ¾ÏÂ´ÎÊ¹ÓÃ    
+        //<ä¸´æ—¶æ¡ç›®>è¾“å‡º è°ƒç”¨è¯¥æ¥å£ç”¨äºè¾“å‡ºå¸¦<æ¡ç›®ä¿¡æ¯>çš„æ€§èƒ½ä¿¡æ¯, å¹¶ä¸”éšåè‡ªåŠ¨æ¸…ç†æ€§èƒ½ä¿¡æ¯é˜²æ­¢æ±¡æŸ“ä¸‹æ¬¡ä½¿ç”¨    
         ProfInst.OutputTempRecord("scene_4_tmp_id: inc*1000 cost");
     }
 
-    //scene 5: scene4µÄ¼ò»¯°æ    
-    //test/demo/benchmark **ÍÆ¼ö** 
+    //scene 5: scene4çš„ç®€åŒ–ç‰ˆ    
+    //test/demo/benchmark **æ¨è** 
     if (true)
     {
         ProfAutoAnonRecord<> var("scene5 inc*1000", 1000);
@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    //scene 6:  ´æÔÚ¶à¸öÓĞ½»¼¯µÄĞÔÄÜÍ³¼ÆÖĞ, ¿ÉÒÔÏÈ¼ÇÂ¼ĞÔÄÜĞÅÏ¢, È»ºóË³ĞòÖ´ĞĞĞ´Èë<ÁÙÊ±ÌõÄ¿>ĞÔÄÜĞÅÏ¢²¢Ê¹ÓÃ±ê×¼<ÁÙÊ±ÌõÄ¿>Êä³ö     
+    //scene 6:  å­˜åœ¨å¤šä¸ªæœ‰äº¤é›†çš„æ€§èƒ½ç»Ÿè®¡ä¸­, å¯ä»¥å…ˆè®°å½•æ€§èƒ½ä¿¡æ¯, ç„¶åé¡ºåºæ‰§è¡Œå†™å…¥<ä¸´æ—¶æ¡ç›®>æ€§èƒ½ä¿¡æ¯å¹¶ä½¿ç”¨æ ‡å‡†<ä¸´æ—¶æ¡ç›®>è¾“å‡º     
     if (true)
     {
         static const int scene_6_tmp_id = ProfInstType::kInnerNull;
@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
     }
 
 
-    //scene 7:  ÒÔ±¨¸æĞÎÊ½Êä³öËùÓĞµ±Ç°´æÔÚµÄĞÔÄÜĞÅÏ¢  
+    //scene 7:  ä»¥æŠ¥å‘Šå½¢å¼è¾“å‡ºæ‰€æœ‰å½“å‰å­˜åœ¨çš„æ€§èƒ½ä¿¡æ¯  
     printf("%s", "scene 7: output report.\n");
     ProfInst.OutputReport();
 
@@ -199,15 +199,15 @@ int main(int argc, char *argv[])
             inc++;
         }
         cost.StopAndSave();
-        //Ğ´Èë¼ÇÂ¼ĞÅÏ¢  
+        //å†™å…¥è®°å½•ä¿¡æ¯  
         ProfInst.RecordCpu(scene_8_resident_id, 1000, cost.cost());
         ProfInst.RecordCpu(scene_8_unresident_id, 1000, cost.cost());
-        //Êä³ö±¨¸æ(Ö»Êä³ö<×¢²áÌõÄ¿> )   
+        //è¾“å‡ºæŠ¥å‘Š(åªè¾“å‡º<æ³¨å†Œæ¡ç›®> )   
         printf("%s", "scene 8: output report.\n");
         ProfInst.OutputReport(zprof::kOutFlagDelcare);
-        //Çå³ıunresident¼ÇÂ¼  
+        //æ¸…é™¤unresidentè®°å½•  
         ProfInst.ResetDeclareNode(true);
-        //Êä³ö±¨¸æ(Ö»Êä³ö<×¢²áÌõÄ¿> )   
+        //è¾“å‡ºæŠ¥å‘Š(åªè¾“å‡º<æ³¨å†Œæ¡ç›®> )   
         printf("%s", "scene 8: output cleaned(unresident)  report.\n");
         ProfInst.OutputReport(zprof::kOutFlagDelcare);
     }
@@ -215,14 +215,14 @@ int main(int argc, char *argv[])
 
 
 
-    //scene 10: pre Çå³ıËùÓĞÉùÃ÷ÌõÄ¿ 
+    //scene 10: pre æ¸…é™¤æ‰€æœ‰å£°æ˜æ¡ç›® 
     ProfInst.ResetDeclareNode(false);
 
 
-    //scene 10: ×¢²áÌõÄ¿(ÊÊºÏÇ¶Èëµ½Êµ¼ÊÏîÄ¿ÖĞ¶ø·Çdemo/benchmark/test) 
+    //scene 10: æ³¨å†Œæ¡ç›®(é€‚åˆåµŒå…¥åˆ°å®é™…é¡¹ç›®ä¸­è€Œédemo/benchmark/test) 
     if (true)
     {
-        //¶¨ÒåÌõÄ¿   
+        //å®šä¹‰æ¡ç›®   
         ProfInst.Regist(PROF_REG_ALL_MATH, "all math", zprof::kClockFenceRDTSC, false, false);
         ProfInst.Regist(PROF_REG_INC, "inc", zprof::kClockFenceRDTSC, false, false);
         ProfInst.Regist(PROF_REG_SUB, "sub", zprof::kClockFenceRDTSC, false, false);
@@ -235,25 +235,25 @@ int main(int argc, char *argv[])
 
 
 
-        //(¿ÉÑ¡) °ó¶¨Õ¹Ê¾²ã¼¶ all mathÎª¸¸¼¶, inc/subÎª×Ó¼¶;  Êä³ö±¨¸æÊ±×Ô¶¯¹é²¢ÔÚÒ»Æğ²¢ÒÔËõ½ø·½Ê½Õ¹Ê¾²ã¼¶¹ØÏµ.  
+        //(å¯é€‰) ç»‘å®šå±•ç¤ºå±‚çº§ all mathä¸ºçˆ¶çº§, inc/subä¸ºå­çº§;  è¾“å‡ºæŠ¥å‘Šæ—¶è‡ªåŠ¨å½’å¹¶åœ¨ä¸€èµ·å¹¶ä»¥ç¼©è¿›æ–¹å¼å±•ç¤ºå±‚çº§å…³ç³».  
         ProfInst.BindChilds(PROF_REG_ALL_MATH, PROF_REG_INC);
         ProfInst.BindChilds(PROF_REG_ALL_MATH, PROF_REG_SUB);
         ProfInst.BindChilds(PROF_REG_ALL_MATH, PROF_REG_MUL);
         ProfInst.BindChilds(PROF_REG_ALL_MATH, PROF_REG_DIV);
 
-        //(¿ÉÑ¡) °ó¶¨ĞÔÄÜĞÅÏ¢µÄºÏ²¢²ã¼¶  
+        //(å¯é€‰) ç»‘å®šæ€§èƒ½ä¿¡æ¯çš„åˆå¹¶å±‚çº§  
         ProfInst.BindMerge(PROF_REG_ALL_MATH, PROF_REG_INC);
         ProfInst.BindMerge(PROF_REG_ALL_MATH, PROF_REG_SUB);
         ProfInst.BindMerge(PROF_REG_ALL_MATH, PROF_REG_MUL);
         ProfInst.BindMerge(PROF_REG_ALL_MATH, PROF_REG_DIV);
 
-        // (¿ÉÑ¡)¹¹½¨ÌøµãÓÅ»¯     
+        // (å¯é€‰)æ„å»ºè·³ç‚¹ä¼˜åŒ–     
         ProfInst.BuildJumpPath();
 
-        // ¼ÇÂ¼ÌõÄ¿ĞÔÄÜÊı¾İ 
+        // è®°å½•æ¡ç›®æ€§èƒ½æ•°æ® 
     
         zprof::Clock<> cost;
-        //ĞÔÄÜÍ³¼Æ  
+        //æ€§èƒ½ç»Ÿè®¡  
         if (true)
         {
             cost.Start();
@@ -289,24 +289,24 @@ int main(int argc, char *argv[])
             ProfInst.RecordCpu(PROF_REG_DIV, 1000, cost.StopAndSave().cost());
         }
 
-        //vmÍ³¼Æ  
+        //vmç»Ÿè®¡  
         if (true)
         {
             cost.Start();
-            //¼ÇÂ¼µ±Ç°½ø³ÌµÄvmÊ¹ÓÃÇé¿ö  
+            //è®°å½•å½“å‰è¿›ç¨‹çš„vmä½¿ç”¨æƒ…å†µ  
             ProfInst.RecordVm(PROF_REG_VM_USE, zprof::GetSelfMem());
 
-            //Í¬Ê±¿ÉÒÔ¼ÇÂ¼RecordVmÕâĞĞµÄÏûºÄµ½Í¬Ò»ÌõÄ¿ÏÂµÄcpuÏûºÄĞÅÏ¢ÖĞ 
+            //åŒæ—¶å¯ä»¥è®°å½•RecordVmè¿™è¡Œçš„æ¶ˆè€—åˆ°åŒä¸€æ¡ç›®ä¸‹çš„cpuæ¶ˆè€—ä¿¡æ¯ä¸­ 
             ProfInst.RecordCpu(PROF_REG_VM_USE, cost.StopAndSave().cost());
         }
 
-        //¼ÇÂ¼×Ö½ÚÊıÁ¿  
+        //è®°å½•å­—èŠ‚æ•°é‡  
         if (true)
         {
             ProfInst.RecordMem(PROF_REG_SELF_SIZE, 1, sizeof(ProfInstType));
         }
 
-        //¶¨Ê±Æ÷ÎÈ¶¨ĞÔ
+        //å®šæ—¶å™¨ç¨³å®šæ€§
         for (size_t i = 0; i < 5; i++)
         {
             cost.Start();
@@ -318,10 +318,10 @@ int main(int argc, char *argv[])
 
 
 
-        // ºÏ²¢ÌõÄ¿Êı¾İ     
+        // åˆå¹¶æ¡ç›®æ•°æ®     
         ProfInst.DoMerge();
         // 
-        // Êä³ö±¨¸æ(Ö»Êä³ö<ÉùÃ÷ÌõÄ¿>)  
+        // è¾“å‡ºæŠ¥å‘Š(åªè¾“å‡º<å£°æ˜æ¡ç›®>)  
         printf("%s", "scene 10 report\n");
         ProfInst.OutputReport(zprof::kOutFlagDelcare);
     }

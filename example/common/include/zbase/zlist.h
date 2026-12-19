@@ -156,7 +156,7 @@ template<s32 _ID>
 s32 zlist_debug_error_helper<_ID>::debug_error_ = 0;
 
 
-//È«¾²Ì¬Ë«ÏòÁ´±í  
+//å…¨é™æ€åŒå‘é“¾è¡¨  
 template<class _Ty, size_t _Size>
 class zlist
 {

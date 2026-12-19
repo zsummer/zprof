@@ -103,7 +103,7 @@ int main(int argc, char *argv[])
     FNLog::FastStartDebugLogger();
     LogDebug() << " main begin test. ";
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("inner prof");
     PROF_SET_OUTPUT(&OutputLog);
 

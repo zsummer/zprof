@@ -104,23 +104,23 @@ using f32 = float;
 using f64 = double;
 
 
-//comment: grep -i commit /proc/meminfo   #²é¿´overcommit valueºÍµ±Ç°commit   
-//comment: sar -r											#²é¿´kbcommit   %   
-//comment: cat /proc/981/oom_score		#²é¿´OOM·ÖÊı  
+//comment: grep -i commit /proc/meminfo   #æŸ¥çœ‹overcommit valueå’Œå½“å‰commit   
+//comment: sar -r											#æŸ¥çœ‹kbcommit   %   
+//comment: cat /proc/981/oom_score		#æŸ¥çœ‹OOMåˆ†æ•°  
 
 
-//ÄÚ´æË®Î»Ïß
-//watermark[min] = min_free_kbytes/4*zone.pages/zone.allpages    # cat /proc/sys/vm/min_free_kbytes    #32M    total/1000 ×óÓÒ,   Í¨³£ÔÚ128k~65MÖ®¼ä  
+//å†…å­˜æ°´ä½çº¿
+//watermark[min] = min_free_kbytes/4*zone.pages/zone.allpages    # cat /proc/sys/vm/min_free_kbytes    #32M    total/1000 å·¦å³,   é€šå¸¸åœ¨128k~65Mä¹‹é—´  
 //watermark[low] = watermark[min] * 5 / 4      
 //watermark[high] = watermark[min] * 3 / 2
 
-//µ±Ç°Ë®Î»Ïß  cat /proc/zoneinfo | grep -E "Node|min|low|high "       #×¢ÒâÊÇÒ³;  Ò»°ã4k   Ã¿¸özone¶¼ÓĞ×Ô¼ºµÄË®Î»Ïß   Ê£ÓàÄÚ´æ³¬¹ıHIGH´ú±íÄÚ´æÊ£Óà½Ï¶à.  
+//å½“å‰æ°´ä½çº¿  cat /proc/zoneinfo | grep -E "Node|min|low|high "       #æ³¨æ„æ˜¯é¡µ;  ä¸€èˆ¬4k   æ¯ä¸ªzoneéƒ½æœ‰è‡ªå·±çš„æ°´ä½çº¿   å‰©ä½™å†…å­˜è¶…è¿‡HIGHä»£è¡¨å†…å­˜å‰©ä½™è¾ƒå¤š.  
 
 //other   
 //overcommit :   page table
 //filesystem: page cache & buffer cache   
-//kswapd: Ë®Î»Ïß  
-//ÄÚ´æ²»×ã»á´¥·¢ÄÚ´æ»ØÊÕ.   
+//kswapd: æ°´ä½çº¿  
+//å†…å­˜ä¸è¶³ä¼šè§¦å‘å†…å­˜å›æ”¶.   
 
 
 

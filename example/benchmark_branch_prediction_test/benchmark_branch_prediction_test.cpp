@@ -44,7 +44,7 @@ int main(int argc, char *argv[])
     LogDebug() << " main begin test. ";
 
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("inner prof");
 
 #ifdef STACK_MEM

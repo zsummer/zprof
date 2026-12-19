@@ -35,7 +35,7 @@ int main(int argc, char* argv[])
 {
     FNLog::FastStartDebugLogger();
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("fast_using_output_test");
 
 

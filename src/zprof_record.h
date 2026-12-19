@@ -30,17 +30,17 @@
 
 namespace zprof
 {
-    //Æ½»¬  
+    //å¹³æ»‘  
     #define SMOOTH_CYCLES(s_ticks, ticks) (   (s_ticks * 12 + ticks * 4) >> 4   ) 
     #define SMOOTH_CYCLES_WITH_INIT(s_ticks, ticks) ( (s_ticks) == 0 ? (ticks) : SMOOTH_CYCLES(s_ticks, ticks) )  
     
     #define UNWIND_STR(str) str, strlen(str)
 
-    // Ñ¹ËõµÄÌõÄ¿Ãû³¤¶ÈĞÅÏ¢   
+    // å‹ç¼©çš„æ¡ç›®åé•¿åº¦ä¿¡æ¯   
     static constexpr int  kCompactDataUnitSize = 30;
     static constexpr int  kCompactDataBuffMinSize = 150;  
 
-    //µ¥¸ö×Ö¶ÎµÄÊä³ö¶ÔÆë³¤¶È  
+    //å•ä¸ªå­—æ®µçš„è¾“å‡ºå¯¹é½é•¿åº¦  
     static constexpr int  kRecordFormatAlignSize = 35;
 
     enum RecordLevel
@@ -132,10 +132,10 @@ namespace zprof
     #endif
     */
 
-    // zprof ºËĞÄÀà:  ¼ÇÂ¼ĞÔÄÜ,ÄÚ´æ,ÓÃ»§×Ô¶¨ÒåÊı¾İµÈ  
-    // kInst È«¾ÖÊµÀıID  
-    // kReserve ±£Áô¼ÇÂ¼ÌõÄ¿·¶Î§(×Ô¶¯×¢²á,Ö±½ÓÊ¹ÓÃ)   
-    // kDeclare ÉùÃ÷ÌõÄ¿·¶Î§(×ÔĞĞ×¢²áºóÊ¹ÓÃ)   
+    // zprof æ ¸å¿ƒç±»:  è®°å½•æ€§èƒ½,å†…å­˜,ç”¨æˆ·è‡ªå®šä¹‰æ•°æ®ç­‰  
+    // kInst å…¨å±€å®ä¾‹ID  
+    // kReserve ä¿ç•™è®°å½•æ¡ç›®èŒƒå›´(è‡ªåŠ¨æ³¨å†Œ,ç›´æ¥ä½¿ç”¨)   
+    // kDeclare å£°æ˜æ¡ç›®èŒƒå›´(è‡ªè¡Œæ³¨å†Œåä½¿ç”¨)   
     template<int kInst, int kReserve, int kDeclare>
     class Record 
     {
@@ -196,31 +196,31 @@ namespace zprof
     public:
         Record();
 
-        // ¶ş´Î³õÊ¼»¯²¢Íê³É»·¾³Êı¾İÌ½²â  
+        // äºŒæ¬¡åˆå§‹åŒ–å¹¶å®Œæˆç¯å¢ƒæ•°æ®æ¢æµ‹  
         int Init(const char* title);
 
-        //×¢²áÌõÄ¿, ×¢²áÌõÄ¿µÄÊıÁ¿ÒªĞ¡ÓÚkDeclare  
+        //æ³¨å†Œæ¡ç›®, æ³¨å†Œæ¡ç›®çš„æ•°é‡è¦å°äºkDeclare  
         int Regist(int idx, const char* name, unsigned int clk, bool resident, bool re_reg);
 
-        // »ñÈ¡zprofÊµÀıµÄtitle  
+        // è·å–zprofå®ä¾‹çš„title  
         const char* Title() const { return &compact_data_[title_]; }
 
         const char* Name(int idx);
         int Rename(int idx, const char* name);
 
-        // ×¢²áºó¿ÉÒÔ°ó¶¨¶à¸önodeÖ®¼äµÄÕ¹Ê¾²ã¼¶¹ØÏµ  
+        // æ³¨å†Œåå¯ä»¥ç»‘å®šå¤šä¸ªnodeä¹‹é—´çš„å±•ç¤ºå±‚çº§å…³ç³»  
         int BindChilds(int idx, int child);
 
-        // Õ¹Ê¾²ã¼¶Ìøµã½á¹¹ÓÅ»¯ Ìá¸ßÊä³öĞ§ÂÊ    
+        // å±•ç¤ºå±‚çº§è·³ç‚¹ç»“æ„ä¼˜åŒ– æé«˜è¾“å‡ºæ•ˆç‡    
         int BuildJumpPath();
 
-        // ×¢²áºó¿ÉÒÔ°ó¶¨¶à¸önodeµÄÊı¾İºÏ²¢¹ØÏµ 
+        // æ³¨å†Œåå¯ä»¥ç»‘å®šå¤šä¸ªnodeçš„æ•°æ®åˆå¹¶å…³ç³» 
         int BindMerge(int to, int child);  
 
-        // Êı¾İºÏ²¢¼ÆËã   
+        // æ•°æ®åˆå¹¶è®¡ç®—   
         void DoMerge();
 
-        // ÖØÖÃ¼ÇÂ¼µÄÊı¾İ 
+        // é‡ç½®è®°å½•çš„æ•°æ® 
         PROF_ALWAYS_INLINE  void ResetCpu(int idx)
         {
             TscInfo& cpu = cpu_[idx];
@@ -283,10 +283,10 @@ namespace zprof
 
         inline void ResetChilds(int idx, int depth = 0);
 
-        // ¼ÇÂ¼CPU¿ªÏú  
-        // ÕâÀïµÄticksÒª´Ózprof::Clock»ñÈ¡, ²¢ÇÒÒªÇóºÍ×¢²áµÄÊ±ÖÓÀàĞÍÒ»ÖÂ, ·ñÔòÊä³ö±¨¸æÊ±ºò¿ÉÄÜ²úÉú²»ÕıÈ·µÄÎïÀíÊ±¼ä»»Ëã.   
-        // cÎªÍ³¼ÆµÄ´ÎÊı    
-        // ticksÎª¶ÔÓ¦´ÎÊıµÄ×Ü¿ªÏú    
+        // è®°å½•CPUå¼€é”€  
+        // è¿™é‡Œçš„ticksè¦ä»zprof::Clockè·å–, å¹¶ä¸”è¦æ±‚å’Œæ³¨å†Œçš„æ—¶é’Ÿç±»å‹ä¸€è‡´, å¦åˆ™è¾“å‡ºæŠ¥å‘Šæ—¶å€™å¯èƒ½äº§ç”Ÿä¸æ­£ç¡®çš„ç‰©ç†æ—¶é—´æ¢ç®—.   
+        // cä¸ºç»Ÿè®¡çš„æ¬¡æ•°    
+        // ticksä¸ºå¯¹åº”æ¬¡æ•°çš„æ€»å¼€é”€    
         // c must > 0 
         PROF_ALWAYS_INLINE void RecordCpu(int idx, long long c, long long ticks)
         {
@@ -330,7 +330,7 @@ namespace zprof
             cpu.t_u += ticks;
         }
 
-        // Õâ¸ö·½·¨¼ÇÂ¼µÄÄÚÈİ×îÏêÏ¸  
+        // è¿™ä¸ªæ–¹æ³•è®°å½•çš„å†…å®¹æœ€è¯¦ç»†  
         PROF_ALWAYS_INLINE void RecordCpuFull(int idx, long long ticks)
         {
             TscInfo& cpu = cpu_[idx];
@@ -341,7 +341,7 @@ namespace zprof
 
             cpu.sm = SMOOTH_CYCLES_WITH_INIT(cpu.sm, ticks);  
 
-            //ÉÏÏÂÁ½¸öË®Î»ÏßµÄÆ½»¬Öµ  
+            //ä¸Šä¸‹ä¸¤ä¸ªæ°´ä½çº¿çš„å¹³æ»‘å€¼  
             cpu.h_sm = (dis >= avg ? SMOOTH_CYCLES_WITH_INIT(cpu.h_sm, dis) : cpu.h_sm);
             cpu.l_sm = (dis > avg ? cpu.l_sm : SMOOTH_CYCLES_WITH_INIT(cpu.l_sm, dis));
 
@@ -351,7 +351,7 @@ namespace zprof
             cpu.min_u = (cpu.min_u < dis ? cpu.min_u : dis);
         }
 
-        // ´øcountÊı¾İ 
+        // å¸¦countæ•°æ® 
         PROF_ALWAYS_INLINE void RecordCpuFull(int idx, long long c, long long ticks)
         {
         
@@ -418,7 +418,7 @@ namespace zprof
         }
 
 
-        // ²ã¼¶µİ¹éÊä³öËùÓĞ±¨¸æ   
+        // å±‚çº§é€’å½’è¾“å‡ºæ‰€æœ‰æŠ¥å‘Š   
         int OutputCpu(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
         int OutputMem(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
         int OutputVm(Report& rp, int entry_idx, int depth, const char* name, int name_len, int name_padding);
@@ -426,7 +426,7 @@ namespace zprof
         int RecursiveOutput(int entry_idx, int depth, const char* opt_name, int opt_name_len, Report& rp);
 
 
-        // ±¨¸æÊä³ö½Ó¿Ú   
+        // æŠ¥å‘Šè¾“å‡ºæ¥å£   
         int OutputReport(unsigned int flags = kOutFlagAll);
         int OutputOneRecord(int entry_idx);
         int OutputTempRecord(const char* opt_name, int opt_name_len);
@@ -477,8 +477,8 @@ namespace zprof
 
     private:
         int title_;  
-        // ËùÓĞ×Ö·û´®Êı¾İ¶¼´æÔÚÒ»¸öÊı×éÖĞ²¢ÒÔ\0Îª½áÎ², Ê¹ÓÃ×Ö·û´®µÄµØ·½¼ÇÂ¼µÄÊÇ¶ÔÓ¦×Ö·û´®ÔÚ¸ÃÊı×éµÄÆğÊ¼ÏÂ±ê  
-        // ²Î¿¼ELF·ûºÅ±íµÄÉè¼Æ     
+        // æ‰€æœ‰å­—ç¬¦ä¸²æ•°æ®éƒ½å­˜åœ¨ä¸€ä¸ªæ•°ç»„ä¸­å¹¶ä»¥\0ä¸ºç»“å°¾, ä½¿ç”¨å­—ç¬¦ä¸²çš„åœ°æ–¹è®°å½•çš„æ˜¯å¯¹åº”å­—ç¬¦ä¸²åœ¨è¯¥æ•°ç»„çš„èµ·å§‹ä¸‹æ ‡  
+        // å‚è€ƒELFç¬¦å·è¡¨çš„è®¾è®¡     
         char compact_data_[compact_data_size()];
         Report compact_writer_;
         int unknown_desc_;
@@ -558,8 +558,8 @@ namespace zprof
         zprof::Clock<> clk;
         clk.Start();
 
-        // »ñÈ¡ËùÓĞÊ±ÖÓµÄÆµÂÊ»»ËãĞÅÏ¢  
-        // ÔËĞĞÊ±Êä³ö±¨¸æÊ±Ö±½Ó½øĞĞÖµÏà³Ë¼ÆËã¼´¿É»ñµÃÄÉÃëÎªµ¥Î»µÄÊ±¼ä    
+        // è·å–æ‰€æœ‰æ—¶é’Ÿçš„é¢‘ç‡æ¢ç®—ä¿¡æ¯  
+        // è¿è¡Œæ—¶è¾“å‡ºæŠ¥å‘Šæ—¶ç›´æ¥è¿›è¡Œå€¼ç›¸ä¹˜è®¡ç®—å³å¯è·å¾—çº³ç§’ä¸ºå•ä½çš„æ—¶é—´    
         clock_period_[kClockNULL] = 0;
         clock_period_[kClockSystem] = GetClockPeriod<kClockSystem>();
         clock_period_[kClockClock] = GetClockPeriod<kClockClock>();
@@ -708,7 +708,7 @@ namespace zprof
             int next_upper_id = i + 1;
             while (next_upper_id < declare_end_id())
             {
-                //ÕÒµ½ÏÂÒ»¸ö¶¥²ã½Úµã  
+                //æ‰¾åˆ°ä¸‹ä¸€ä¸ªé¡¶å±‚èŠ‚ç‚¹  
                 if (show_[next_upper_id].upper == 0)
                 {
                     break;
@@ -716,8 +716,8 @@ namespace zprof
                 next_upper_id++;
             }
 
-            // ·Ç¶¥²ã½Úµã×ÜÊÇÖ¸ÏòÏÂÒ»¸ö¶¥²ã½Úµã ¼õÉÙ±éÀúÅĞ¶¨¿ªÏú  
-            // Ä¬ÈÏÖ¸ÏòÏÂÒ»¸ö ¼´Ê¹²»Ö´ĞĞÌøµãÓÅ»¯Ò²ÊÇÂß¼­ÕıÈ·µÄ   
+            // éé¡¶å±‚èŠ‚ç‚¹æ€»æ˜¯æŒ‡å‘ä¸‹ä¸€ä¸ªé¡¶å±‚èŠ‚ç‚¹ å‡å°‘éå†åˆ¤å®šå¼€é”€  
+            // é»˜è®¤æŒ‡å‘ä¸‹ä¸€ä¸ª å³ä½¿ä¸æ‰§è¡Œè·³ç‚¹ä¼˜åŒ–ä¹Ÿæ˜¯é€»è¾‘æ­£ç¡®çš„   
             for (int j = i; j < next_upper_id; j++)
             {
                 show_[j].jumps = next_upper_id - j - 1;
@@ -860,9 +860,9 @@ namespace zprof
             return -3; //Regist method has memset all info ; 
         }
 
-        // ´°¿Ú²ßÂÔ: 
-        // µ¥¸ö½ÚµãµÄËùÓĞ×Ó½ÚµãÒ»°ã¾Û¼¯ÔÚÒ»¸öĞ¡µÄ·¶Î§ÄÚ, ×îÓÅÇé¿öÏÂÁ¬Ğø·Ö²¼    
-        // Í¨¹ıchild+windowÈ·¶¨×î´ó×îĞ¡·¶Î§, ¹æ±ÜµôÊ¹ÓÃlistÔì³É¶îÍâµÄ´æ´¢¿ªÏúºÍĞÔÄÜÀË·Ñ  
+        // çª—å£ç­–ç•¥: 
+        // å•ä¸ªèŠ‚ç‚¹çš„æ‰€æœ‰å­èŠ‚ç‚¹ä¸€èˆ¬èšé›†åœ¨ä¸€ä¸ªå°çš„èŒƒå›´å†…, æœ€ä¼˜æƒ…å†µä¸‹è¿ç»­åˆ†å¸ƒ    
+        // é€šè¿‡child+windowç¡®å®šæœ€å¤§æœ€å°èŒƒå›´, è§„é¿æ‰ä½¿ç”¨listé€ æˆé¢å¤–çš„å­˜å‚¨å¼€é”€å’Œæ€§èƒ½æµªè´¹  
 
         if (show_[idx].child == 0)
         {
@@ -919,13 +919,13 @@ namespace zprof
         merge_[to].childs++;
         merge_[child].to = to;
 
-        // ·ÇÒ¶×Ó½Úµã 
+        // éå¶å­èŠ‚ç‚¹ 
         if (merge_[child].childs > 0)
         {
             return 0;
         }
 
-        // ºÏ²¢µÄÄ¿±ê½ÚµãÈç¹ûÒ²´æÔÚÏòÉÏºÏ²¢ ÄÇÃ´Òª´Óµ±Ç°µÄÒ¶×Ó½ÚµãÖĞÌŞ³ı    
+        // åˆå¹¶çš„ç›®æ ‡èŠ‚ç‚¹å¦‚æœä¹Ÿå­˜åœ¨å‘ä¸Šåˆå¹¶ é‚£ä¹ˆè¦ä»å½“å‰çš„å¶å­èŠ‚ç‚¹ä¸­å‰”é™¤    
         if (merge_[to].to != 0)
         {
             for (int i = 0; i < merge_leafs_size_; i++)
@@ -939,7 +939,7 @@ namespace zprof
         }
 
 
-        // ¼ÓÈëµ½Ò¶×Ó½ÚµãÁĞ±í
+        // åŠ å…¥åˆ°å¶å­èŠ‚ç‚¹åˆ—è¡¨
         merge_leafs_[merge_leafs_size_++] = child;
         return 0;
     }
@@ -950,7 +950,7 @@ namespace zprof
     {
         Clock<> clk;
         clk.Start();
-        // ËùÓĞ´æÔÚÏòÉÏºÏ²¢Êı¾İµÄÒ¶×Ó½Úµã¾ùÖ´ĞĞÒ»´ÎÊı¾İµÄºÏ²¢ 
+        // æ‰€æœ‰å­˜åœ¨å‘ä¸Šåˆå¹¶æ•°æ®çš„å¶å­èŠ‚ç‚¹å‡æ‰§è¡Œä¸€æ¬¡æ•°æ®çš„åˆå¹¶ 
         for (int i = 0; i < merge_leafs_size_; i++)
         {
             int leaf_id = merge_leafs_[i];
@@ -965,14 +965,14 @@ namespace zprof
             cpu_[leaf_id].t_u = 0;
             mem_[leaf_id].t_u = 0;
 
-            // 1-N²ã¸¸¼¶   
+            // 1-Nå±‚çˆ¶çº§   
             do
             {
                 cpu_[to_id].t_u += append_cpu;
                 mem_[to_id].t_u += append_mem;
                 merge_[to_id].merged++;
 
-                // ·ÇÒ¶×Ó½ÚµãÖ»ÓĞµ±Ç°ËùÓĞ×ÓÒ¶×Ó½ÚµãºÏ²¢Íê³Éºó²ÅÄÜ¼ÌĞøÏòÉÏºÏ²¢ 
+                // éå¶å­èŠ‚ç‚¹åªæœ‰å½“å‰æ‰€æœ‰å­å¶å­èŠ‚ç‚¹åˆå¹¶å®Œæˆåæ‰èƒ½ç»§ç»­å‘ä¸Šåˆå¹¶ 
                 if (merge_[to_id].merged >= merge_[to_id].childs)
                 {
                     merge_[to_id].merged = 0;
@@ -1284,7 +1284,7 @@ namespace zprof
             return -4;
         }
 
-        //µİ¹éÊä³öËùÓĞ×Ó±í
+        //é€’å½’è¾“å‡ºæ‰€æœ‰å­è¡¨
         for (int i = show_[entry_idx].child; i < show_[entry_idx].child + show_[entry_idx].window; i++)
         {
             if (show_[i].upper == entry_idx)

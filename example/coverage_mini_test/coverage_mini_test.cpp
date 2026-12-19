@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
     }
     LogDebug() << " main begin test. ";
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("inner prof");
 
 
@@ -48,10 +48,10 @@ int main(int argc, char *argv[])
     PROF_OUTPUT_SELF_MEM("specify None log out  test(no log)");
     ProfInst.SetOutputFunc(&OutputLog);
 
-    //ÐòÁÐ»¯´òÓ¡ËùÓÐ¼ÇÂ¼  
+    //åºåˆ—åŒ–æ‰“å°æ‰€æœ‰è®°å½•  
     PROF_OUTPUT_REPORT();
 
-    //¶¨Ê±Çå¿ÕÎÞÖ¸¶¨×¤ÁôµÄÊý¾Ý, ¿ªÊ¼ÐÂÒ»ÂÖ²âÊÔ
+    //å®šæ—¶æ¸…ç©ºæ— æŒ‡å®šé©»ç•™çš„æ•°æ®, å¼€å§‹æ–°ä¸€è½®æµ‹è¯•
     PROF_RESET_DECLARE();
 
 

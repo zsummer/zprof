@@ -53,11 +53,11 @@ int main(int argc, char *argv[])
     LogDebug() << " main begin test. ";
 
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("inner prof");
 
     
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockPureRDTSC> cost;
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
             << "\t\tternary operator:" << cost.cost() - empty_cost << "cycles, " << cost.cost_ns() - empty_duration_ns << "ns." <<"salt:" << val[2];
     }
 
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockFenceRDTSC> cost;
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
             << "\t\tternary operator:" << cost.cost() - empty_cost << "cycles, " << cost.cost_ns() - empty_duration_ns << "ns." << "salt:" << val[2];
     }
 
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockBTBFenceRDTSC> cost;
@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
             << "\t\tternary operator:" << cost.cost() - empty_cost << "cycles, " << cost.cost_ns() - empty_duration_ns << "ns." << "salt:" << val[2];
     }
 
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockMFenceRDTSC> cost;
@@ -154,7 +154,7 @@ int main(int argc, char *argv[])
             << "\t\tternary operator:" << cost.cost() - empty_cost << "cycles, " << cost.cost_ns() - empty_duration_ns << "ns." << "salt:" << val[2];
     }
 
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockBTBMFenceRDTSC> cost;
@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
             << "\t\tternary operator:" << cost.cost() - empty_cost << "cycles, " << cost.cost_ns() - empty_duration_ns << "ns." << "salt:" << val[2];
     }
 
-    //µ¥¶ÀÊ¹ÓÃÐÔÄÜ¼ÆÊýÆ÷  
+    //å•ç‹¬ä½¿ç”¨æ€§èƒ½è®¡æ•°å™¨  
     if (true)
     {
         zprof::Clock<zprof::kClockLockRDTSC> cost;

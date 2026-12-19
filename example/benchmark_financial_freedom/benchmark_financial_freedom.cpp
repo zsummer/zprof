@@ -81,8 +81,8 @@ int main(int argc, char *argv[])
             current_step++;
             if (current_step % 500000 == 0 || current_money >= 10000 * 10000)
             {
-                LogDebug() << "µÚ" << current_step << "ÂÖ, ²Æ¸»:" << current_money << ", »ñÀû:" << current_money - init_money
-                    << ", ×î´óµ¥´Î¶Ä×¢:" << max_stake << ", ×î´óÁ¬Ðø¿÷Ëð:" << max_stake * 2;
+                LogDebug() << "ç¬¬" << current_step << "è½®, è´¢å¯Œ:" << current_money << ", èŽ·åˆ©:" << current_money - init_money
+                    << ", æœ€å¤§å•æ¬¡èµŒæ³¨:" << max_stake << ", æœ€å¤§è¿žç»­äºæŸ:" << max_stake * 2;
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 if (current_money >= 10000 * 10000)
                 {
@@ -95,13 +95,13 @@ int main(int argc, char *argv[])
 
         if (current_money <= 0)
         {
-            LogError() << "µÚ" << current_step << "ÂÖ ÆÆ²úÁË!";
+            LogError() << "ç¬¬" << current_step << "è½® ç ´äº§äº†!";
         }
-        LogInfo() << "×Ü" << current_step << "ÂÖ, ²Æ¸»:" << current_money << ", »ñÀû:" << current_money - init_money
-            << ", ×î´óµ¥´Î¶Ä×¢:" << max_stake << ", ×î´óÁ¬Ðø¿÷Ëð:" << max_stake * 2;
+        LogInfo() << "æ€»" << current_step << "è½®, è´¢å¯Œ:" << current_money << ", èŽ·åˆ©:" << current_money - init_money
+            << ", æœ€å¤§å•æ¬¡èµŒæ³¨:" << max_stake << ", æœ€å¤§è¿žç»­äºæŸ:" << max_stake * 2;
     }
     
-    LogInfo() << "¿ªÆôÈËÉú´ÎÊý" << test_count << ", ²Æ¸»×ÔÓÉ¸ÅÂÊ:" << bring_billion_count / test_count *100 <<"%";
+    LogInfo() << "å¼€å¯äººç”Ÿæ¬¡æ•°" << test_count << ", è´¢å¯Œè‡ªç”±æ¦‚çŽ‡:" << bring_billion_count / test_count *100 <<"%";
     return 0;
 }
 

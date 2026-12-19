@@ -35,12 +35,12 @@ enum ProfEnumType
 
 int main(int argc, char* argv[])
 {
-    //��ʼ��   
+    //初始化   
     PROF_INIT("fast_direct_using");
 
 
     //scene 1  
-    //�ֶ�ʹ�ü�ʱ����ֱ��ʹ�ñ�׼ʱ�䵥λ�ĺ�ʱ      
+    //手动使用计时器并直接使用标准时间单位的耗时      
     if (true)
     {
         PROF_DEFINE_COUNTER(cost);
@@ -62,14 +62,14 @@ int main(int argc, char* argv[])
 
 
     //scene 2  
-    //�ֶ�ʹ�ü�ʱ�� ����¼��<ע����Ŀ>�� Ȼ�����������<��Ŀ>����     
+    //手动使用计时器 并记录到<注册条目>中 然后立刻输出该<条目>报告     
     static const int scene_2_id = ProfInst.declare_begin_id();
     if (true)
     {
-        //ע��ID  
+        //注册ID  
         PROF_REGIST_NODE(scene_2_id, "scene 2", zprof::kClockFenceRDTSC, false, false);
 
-        //�����ʱ 
+        //计算耗时 
         PROF_DEFINE_COUNTER(cost);
         PROF_START_COUNTER(cost);
         for (size_t i = 0; i < 1000; i++)
@@ -79,23 +79,23 @@ int main(int argc, char* argv[])
         }
         PROF_STOP_AND_SAVE_COUNTER(cost);
 
-        //��¼����Ŀ
+        //记录到条目
         PROF_RECORD_CPU(scene_2_id, cost.cost());
 
-        //���������Ŀ 
+        //立刻输出条目 
         PROF_OUTPUT_RECORD(scene_2_id);
     }
 
 
 
-    //scene 3:  scene2����  
+    //scene 3:  scene2的糖  
     static const int scene_3_id = scene_2_id + 1;
     if (true)
     {
-        //ע��ID 
+        //注册ID 
         PROF_FAST_REGIST_NODE_ALIAS(scene_3_id, "scene 3");
 
-        //�����ʱ����¼��scene_3_id 
+        //计算耗时并记录到scene_3_id 
         if (true)
         {
             PROF_DEFINE_AUTO_RECORD(cost, scene_3_id);
@@ -106,12 +106,12 @@ int main(int argc, char* argv[])
             }
         }
 
-        //���������Ŀ 
+        //立刻输出条目 
         PROF_OUTPUT_RECORD(scene_3_id);
     }
 
 
-    //scene 4: ʹ��<��ʱ��Ŀ>���������Ϣ ��������ע����Ŀ    
+    //scene 4: 使用<临时条目>输出性能信息 而不新增注册条目    
     if (true)
     {
         static const int scene_4_tmp_id = ProfInstType::kInnerNull;
@@ -125,12 +125,12 @@ int main(int argc, char* argv[])
             }
         }
 
-        //<��ʱ��Ŀ>��� ���øýӿ����������<��Ŀ��Ϣ>��������Ϣ, ��������Զ�����������Ϣ��ֹ��Ⱦ�´�ʹ��    
+        //<临时条目>输出 调用该接口用于输出带<条目信息>的性能信息, 并且随后自动清理性能信息防止污染下次使用    
         PROF_OUTPUT_TEMP_RECORD("scene_4_tmp_id: inc*1000 cost");
     }
 
-    //scene 5: scene4�ļ򻯰�    
-    //test/demo/benchmark **�Ƽ�** 
+    //scene 5: scene4的简化版    
+    //test/demo/benchmark **推荐** 
     if (true)
     {
         PROF_DEFINE_AUTO_MULTI_ANON_RECORD(cost, 1000, "scene5 inc*1000");
@@ -141,7 +141,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    //scene 6:  ���ڶ���н���������ͳ����, �����ȼ�¼������Ϣ, Ȼ��˳��ִ��д��<��ʱ��Ŀ>������Ϣ��ʹ�ñ�׼<��ʱ��Ŀ>���     
+    //scene 6:  存在多个有交集的性能统计中, 可以先记录性能信息, 然后顺序执行写入<临时条目>性能信息并使用标准<临时条目>输出     
     if (true)
     {
         static const int scene_6_tmp_id = ProfInstType::kInnerNull;
@@ -169,17 +169,17 @@ int main(int argc, char* argv[])
         PROF_RECORD_CPU(scene_6_tmp_id, cost.cost());
         PROF_OUTPUT_TEMP_RECORD("scene_6_tmp_id: total cost");
 
-        //��countд�� 
+        //带count写入 
         PROF_RECORD_CPU_WRAP(scene_6_tmp_id, 1000, cost.cost(), zprof::kRecordLevelNormal);
         PROF_OUTPUT_TEMP_RECORD("scene_6_tmp_id: per inc");
 
-        //ͬ�� ������  
+        //同上 更方便  
         PROF_OUTPUT_MULTI_COUNT_CPU("scene_6_tmp_id: per sub", 1000, cost.cost() - inc_cost.cost());
 
     }
 
 
-    //scene 7:  �Ա�����ʽ������е�ǰ���ڵ�������Ϣ  
+    //scene 7:  以报告形式输出所有当前存在的性能信息  
     printf("%s", "scene 7: output report.\n");
     ProfInst.OutputReport();
 
@@ -203,18 +203,18 @@ int main(int argc, char* argv[])
         }
         PROF_STOP_AND_SAVE_COUNTER(cost);
 
-        //д���¼��Ϣ  
+        //写入记录信息  
         PROF_RECORD_CPU_WRAP(scene_8_resident_id, 1000, cost.cost(), zprof::kRecordLevelNormal);
         PROF_RECORD_CPU_WRAP(scene_8_unresident_id, 1000, cost.cost(), zprof::kRecordLevelNormal);
 
-        //�������(ֻ���<ע����Ŀ> )   
+        //输出报告(只输出<注册条目> )   
         printf("%s", "scene 8: output report.\n");  
         PROF_OUTPUT_REPORT(zprof::kOutFlagDelcare);
 
-        //���unresident��¼  
+        //清除unresident记录  
         PROF_RESET_DECLARE();
 
-        //�������(ֻ���<ע����Ŀ> )   
+        //输出报告(只输出<注册条目> )   
         printf("%s", "scene 8: output cleaned(unresident)  report.\n");
         PROF_OUTPUT_REPORT(zprof::kOutFlagDelcare);
     }
@@ -222,13 +222,13 @@ int main(int argc, char* argv[])
 
 
 
-    //scene 10: pre �������������Ŀ 
+    //scene 10: pre 清除所有声明条目 
     PROF_RESET_DECLARE(false);
 
-    //scene 10: ע����Ŀ(�ʺ�Ƕ�뵽ʵ����Ŀ�ж���demo/benchmark/test) 
+    //scene 10: 注册条目(适合嵌入到实际项目中而非demo/benchmark/test) 
     if (true)
     {
-        //������Ŀ   
+        //定义条目   
         PROF_FAST_REGIST_NODE_ALIAS(PROF_REG_ALL_MATH, "all math");
         PROF_FAST_REGIST_NODE_ALIAS(PROF_REG_INC, "inc");
         PROF_FAST_REGIST_NODE_ALIAS(PROF_REG_SUB, "sub");
@@ -242,26 +242,26 @@ int main(int argc, char* argv[])
 
 
 
-        //(��ѡ) ��չʾ�㼶 all mathΪ����, inc/subΪ�Ӽ�;  �������ʱ�Զ��鲢��һ����������ʽչʾ�㼶��ϵ.  
+        //(可选) 绑定展示层级 all math为父级, inc/sub为子级;  输出报告时自动归并在一起并以缩进方式展示层级关系.  
         PROF_BIND_CHILD(PROF_REG_ALL_MATH, PROF_REG_INC);
 
-        //(��ѡ) ��������Ϣ�ĺϲ��㼶  
+        //(可选) 绑定性能信息的合并层级  
         PROF_BIND_MERGE(PROF_REG_ALL_MATH, PROF_REG_INC);
 
-        //(��ѡ) ͬʱ�������㼶    
+        //(可选) 同时绑定两个层级    
         PROF_BIND_CHILD_AND_MERGE(PROF_REG_ALL_MATH, PROF_REG_SUB);
         PROF_BIND_CHILD_AND_MERGE(PROF_REG_ALL_MATH, PROF_REG_MUL);
         PROF_BIND_CHILD_AND_MERGE(PROF_REG_ALL_MATH, PROF_REG_DIV);
 
 
-        // (��ѡ)���������Ż�     
+        // (可选)构建跳点优化     
         PROF_BUILD_JUMP_PATH();
 
 
-        // ��¼��Ŀ�������� 
+        // 记录条目性能数据 
         PROF_DEFINE_COUNTER(cost);
 
-        //����ͳ��  
+        //性能统计  
         if (true)
         {
             PROF_START_COUNTER(cost);
@@ -297,24 +297,24 @@ int main(int argc, char* argv[])
             PROF_RECORD_CPU_WRAP(PROF_REG_DIV, 1000, cost.StopAndSave().cost(), zprof::kRecordLevelNormal);
         }
 
-        //vmͳ��  
+        //vm统计  
         if (true)
         {
             PROF_RESTART_COUNTER(cost);
-            //��¼��ǰ���̵�vmʹ�����  
+            //记录当前进程的vm使用情况  
             PROF_RECORD_VM(PROF_REG_VM_USE, zprof::GetSelfMem());
 
-            //ͬʱ���Լ�¼RecordVm���е����ĵ�ͬһ��Ŀ�µ�cpu������Ϣ�� 
+            //同时可以记录RecordVm这行的消耗到同一条目下的cpu消耗信息中 
             PROF_RECORD_CPU_WRAP(PROF_REG_VM_USE, 1, cost.StopAndSave().cost(), zprof::kRecordLevelNormal);
         }
 
-        //��¼�ֽ�����  
+        //记录字节数量  
         if (true)
         {
             PROF_RECORD_MEM(PROF_REG_SELF_SIZE, 1, sizeof(ProfInstType));
         }
 
-        //��ʱ���ȶ���
+        //定时器稳定性
         for (size_t i = 0; i < 5; i++)
         {
             PROF_START_COUNTER(cost);
@@ -326,10 +326,10 @@ int main(int argc, char* argv[])
 
 
 
-        // �ϲ���Ŀ   
+        // 合并条目   
         PROF_DO_MERGE();
 
-        // �������(ֻ���<������Ŀ>)  
+        // 输出报告(只输出<声明条目>)  
         printf("%s", "scene 10 report\n");
         PROF_OUTPUT_REPORT(zprof::kOutFlagDelcare);
     }

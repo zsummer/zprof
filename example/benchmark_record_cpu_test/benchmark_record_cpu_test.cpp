@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
     LogDebug() << " main begin test. ";
 
 
-    //³õÊ¼»¯   
+    //åˆå§‹åŒ–   
     PROF_INIT("inner prof");
     volatile long long cost = 123;
     ProfInst.RecordCpuNoSM(1, 0x11223344);

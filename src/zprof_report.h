@@ -45,13 +45,13 @@ namespace zprof
     static constexpr int kProfLineMinSize = 200;
     static constexpr int kProfMaxDepth = 5;
 
-    // ÓÃÓÚÈÕÖ¾ĞÎÊ½µÄ±¨±í¸ñÊ½»¯·½·¨  
+    // ç”¨äºæ—¥å¿—å½¢å¼çš„æŠ¥è¡¨æ ¼å¼åŒ–æ–¹æ³•  
     class Report
     {
     public:
         Report() = delete;
 
-        // °ó¶¨Íâ²¿ÄÚ´æ 
+        // ç»‘å®šå¤–éƒ¨å†…å­˜ 
         explicit Report(char* buff, size_t buff_size)
         {
             buff_ = buff;
@@ -59,7 +59,7 @@ namespace zprof
             offset_ = 0;
         }
 
-        // °´Êä³ö¸ñÊ½ÒªÇó ĞòÁĞ»¯ĞèÒªµÄÊı¾İÀàĞÍ 
+        // æŒ‰è¾“å‡ºæ ¼å¼è¦æ±‚ åºåˆ—åŒ–éœ€è¦çš„æ•°æ®ç±»å‹ 
         inline Report& PushHumanCount(long long count);
         inline Report& PushHumanTime(long long ns);
         inline Report& PushHumanMem(long long bytes);
@@ -71,11 +71,11 @@ namespace zprof
         inline Report& PushNumber(unsigned long long number, int wide = 0);
         inline Report& PushNumber(long long number, int wide = 0);
 
-        // ¿ìËÙÌî³äÖ¸¶¨³¤¶È×Ö·û  
+        // å¿«é€Ÿå¡«å……æŒ‡å®šé•¿åº¦å­—ç¬¦  
         inline Report& PushIndent(int count);
         inline Report& PushHyphen(int count);
 
-        // Ìí¼Ó c-style string µÄ½áÎ²  
+        // æ·»åŠ  c-style string çš„ç»“å°¾  
         inline void ClosingString();
 
         bool IsFull() { return offset_ + 1 >= buff_len_; }  
@@ -335,7 +335,7 @@ namespace zprof
         buff_[closed_idx] = '\0';
     }
 
-    // ÒÔ¿Õ¸ñĞÎÊ½Ìá¹©Ëõ½øÖ§³Ö 
+    // ä»¥ç©ºæ ¼å½¢å¼æä¾›ç¼©è¿›æ”¯æŒ 
     inline Report& Report::PushIndent(int count)
     {
         static const char lut[] = "                                                            ";
@@ -388,7 +388,7 @@ namespace zprof
     }
 
 
-    // Ìá¹©Ò»¸ö¼òµ¥µÄ¾²Ì¬·â×° 
+    // æä¾›ä¸€ä¸ªç®€å•çš„é™æ€å°è£… 
     class StaticReport : public Report
     {
     public:
