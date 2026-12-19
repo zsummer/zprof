@@ -15,14 +15,15 @@
 #include <iterator>
 #include <memory>
 #include <cstddef>
+#include <functional>
 
 
 
 
 //default use format compatible short type .  
-#if !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
+#if !defined(ZBASE_USE_OUTSIDE_TYPE) && !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
 #define ZBASE_USE_DEFAULT_TYPE
-#endif 
+#endif
 
 //win & unix format incompatible   
 #ifdef ZBASE_USE_AHEAD_TYPE
@@ -247,7 +248,7 @@ public:
         }
         if (std::is_trivial<_Ty>::value && other.size() * 4 >= other.exploit_offset_)
         {
-            init(other);
+            plat_init(other);
         }
         else
         {
@@ -270,6 +271,7 @@ public:
         {
             init();
             assign(other.begin(), other.end());
+            other.clear();
         }
     }
 
@@ -306,6 +308,7 @@ public:
         {
             clear();
             assign(other.begin(), other.end());
+            other.clear();
         }
         return *this;
     }
@@ -361,6 +364,19 @@ public:
             }
         }
         return false;
+    }
+    node_type* node_of(_Ty* ptr) noexcept
+    {
+        space_type* sp = reinterpret_cast<space_type*>(ptr);
+        if (sp >= &fixed_space_[0] && sp < &fixed_space_[0] + _FixedSize)
+        {
+            return &data_[sp - &fixed_space_[0]];
+        }
+        if (dync_space_ != NULL && sp >= dync_space_ && sp < dync_space_ + (_Size - _FixedSize))
+        {
+            return &data_[_FixedSize + (sp - dync_space_)];
+        }
+        return NULL;
     }
 
     void clear()
@@ -605,11 +621,26 @@ public:
         return iterator(&data_[0], inject(pos.id_, value));
     }
 
+    iterator sorted_insert(const _Ty& value)
+    {
+        return insert(lower_bound(begin(), end(), value), value);
+    }
+
+    template<class _Comp>
+    iterator sorted_insert(const _Ty& value, _Comp comp)
+    {
+        return insert(lower_bound(begin(), end(), value, comp), value);
+    }
+
     template< class... Args >
+
     iterator emplace(iterator pos, Args&&... args)
     {
         return iterator(&data_[0], inject_emplace(pos.id_, args...));
     }
+
+
+
 
     iterator insert(iterator pos, size_type count, const _Ty& value)
     {
@@ -736,6 +767,5 @@ bool operator==(const zlist_ext<_Ty, _Size, _FixedSize, _Alloc>& a1, const zlist
 }
 
 
-
-
 #endif
+

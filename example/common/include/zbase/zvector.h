@@ -21,9 +21,9 @@
 #include <cstring>
 
 //default use format compatible short type .  
-#if !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
+#if !defined(ZBASE_USE_OUTSIDE_TYPE) && !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
 #define ZBASE_USE_DEFAULT_TYPE
-#endif 
+#endif
 
 //win & unix format incompatible   
 #ifdef ZBASE_USE_AHEAD_TYPE
@@ -191,6 +191,7 @@ public:
     {
         if (other.real_ptr_ == &other.data_[0])
         {
+            check_realloc(other.size());
             count_ = other.size();
             std::uninitialized_copy_n(other.begin(), count_, ptr(0));
         }
@@ -535,7 +536,19 @@ public:
         return new_iter;
     }
 
+    iterator sorted_insert(const _Ty& value)
+    {
+        return insert(std::lower_bound(begin(), end(), value), value);
+    }
+
+    template<class _Comp>
+    iterator sorted_insert(const _Ty& value, _Comp comp)
+    {
+        return insert(std::lower_bound(begin(), end(), value, comp), value);
+    }
+
     template<class Iter>
+
     iterator assign(Iter first, Iter last)
     {
         clear();
@@ -656,7 +669,6 @@ bool operator==(const zvector< _Ty, _Size, _FixedSize, _Alloc>& a1, const zvecto
 {
     return a1.data() == a2.data();
 }
-
 
 
 #endif

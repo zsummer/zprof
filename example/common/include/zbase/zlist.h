@@ -14,14 +14,15 @@
 #include <stdint.h>
 #include <iterator>
 #include <cstddef>
-
+#include <cstring>
+#include <functional>
 
 
 
 //default use format compatible short type .  
-#if !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
+#if !defined(ZBASE_USE_OUTSIDE_TYPE) && !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
 #define ZBASE_USE_DEFAULT_TYPE
-#endif 
+#endif
 
 //win & unix format incompatible   
 #ifdef ZBASE_USE_AHEAD_TYPE
@@ -192,6 +193,10 @@ public:
         space_type space;
     };
     static _Ty* node_cast(node_type& node) { return reinterpret_cast<_Ty*>(&node.space); }
+    static node_type* node_of(_Ty* ptr) noexcept
+    {
+        return reinterpret_cast<node_type*>(reinterpret_cast<u8*>(ptr) - offsetof(node_type, space));
+    }
 public:
 
     zlist()
@@ -218,7 +223,9 @@ public:
         {
             return;
         }
-        if (std::is_trivial<_Ty>::value && other.size() * 4 >= other.exploit_offset_) 
+        //
+        const size_type kSparseRate = 4;
+        if (std::is_trivial<_Ty>::value && other.size() * kSparseRate >= other.exploit_offset_)
         {
             plat_init(other);
         }
@@ -281,8 +288,9 @@ public:
     const bool empty() const noexcept { return !used_count_; }
     const bool full() const noexcept { return free_id_ == END_ID && exploit_offset_ >= END_ID; }
     size_type capacity() const { return max_size(); }
+    node_type* data() noexcept { return data_; }
     const node_type* data() const noexcept { return data_; }
-    const bool is_valid_node(void* addr) const noexcept
+    const bool is_valid_node(const void* addr) const noexcept
     {
         u64 uaddr = (u64)addr;
         u64 udata = (u64)data_;
@@ -491,11 +499,24 @@ public:
         return iterator(&data_[0], inject(pos.id_, value));
     }
 
+    iterator sorted_insert(const _Ty& value)
+    {
+        return insert(lower_bound(begin(), end(), value), value);
+    }
+
+    template<class _Comp>
+    iterator sorted_insert(const _Ty& value, _Comp comp)
+    {
+        return insert(lower_bound(begin(), end(), value, comp), value);
+    }
+
     template< class... Args >
+
     iterator emplace(iterator pos, Args&&... args)
     {
         return iterator(&data_[0], inject_emplace(pos.id_, args...));
     }
+
 
     iterator insert(iterator pos, size_type count, const _Ty& value)
     {
@@ -618,7 +639,5 @@ bool operator==(const zlist<_Ty, _Size>& a1, const zlist<_Ty, _Size>& a2)
 }
 
 
-
-
-
 #endif
+

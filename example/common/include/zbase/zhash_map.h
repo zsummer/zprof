@@ -14,13 +14,13 @@
 #include <stdint.h>
 #include <type_traits>
 #include <cstddef>
-
+#include <cstring>
 
 
 //default use format compatible short type .  
-#if !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
+#if !defined(ZBASE_USE_OUTSIDE_TYPE) && !defined(ZBASE_USE_AHEAD_TYPE) && !defined(ZBASE_USE_DEFAULT_TYPE)
 #define ZBASE_USE_DEFAULT_TYPE
-#endif 
+#endif
 
 //win & unix format incompatible   
 #ifdef ZBASE_USE_AHEAD_TYPE
@@ -426,6 +426,12 @@ public:
         }
         return end();
     }
+
+    const_iterator find(const key_type& key) const
+    {
+        return const_cast<zhash_map_impl*>(this)->find(key);
+    }
+
 
     bool contains(const key_type& key)
     {
